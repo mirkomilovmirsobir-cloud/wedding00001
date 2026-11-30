@@ -1,0 +1,28 @@
+name: sync-music
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch site files
+        run: |
+          set -euo pipefail
+          B="https://regime-winner-neil-furnished.trycloudflare.com"
+          curl -fsSL "$B/index.html" -o index.html
+          curl -fsSL "$B/styles.css" -o styles.css
+          curl -fsSL "$B/main.js" -o main.js
+          curl -fsSL "$B/assets/music.mp3" -o assets/music.mp3
+          ls -l index.html styles.css main.js assets/music.mp3
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "Buffy"
+          git config user.email "noreply@codebuff.com"
+          rm -f .github/workflows/sync-music.yml
+          git add -A
+          git commit -m "To'y saytiga musiqa va ovoz tugmasi qo'shildi"
+          git push
