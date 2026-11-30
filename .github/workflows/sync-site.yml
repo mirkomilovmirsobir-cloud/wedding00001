@@ -1,0 +1,38 @@
+name: Saytni yangilash
+
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fayllarni yuklab olish
+        run: |
+          set -euo pipefail
+          BASE="https://weekends-occasions-richard-recordings.trycloudflare.com"
+          curl -fsSL --retry 3 --retry-delay 5 "$BASE/index.html" -o index.html
+          curl -fsSL --retry 3 --retry-delay 5 "$BASE/styles.css" -o styles.css
+          test -s index.html
+          test -s styles.css
+          grep -q "animation: drive 11s" styles.css
+          grep -q "styles.css?v=3" index.html
+          wc -c index.html styles.css
+
+      - name: Commit qilish
+        run: |
+          set -euo pipefail
+          rm -f .github/workflows/sync-site.yml
+          git config user.name "wedding-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Mashina yurishi tezlashtirildi"
+          git push
