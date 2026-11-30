@@ -1061,3 +1061,54 @@ p { margin: 0; }
   .envelope, .scroll-cue span, .opener-hint, .petals span, .car-img, .road-line::after { animation: none !important; }
   .car { top: auto; animation: drive 70s linear infinite !important; animation-delay: -24s; }
 }
+
+/* ---------- musiqa tugmasi ---------- */
+.music-btn {
+  position: fixed;
+  right: 18px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 60;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(77, 95, 67, 0.32);
+  background: rgba(247, 242, 231, 0.9);
+  color: var(--sage-deep);
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(65, 79, 57, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+}
+.music-btn:hover { transform: translateY(-2px); }
+.music-btn:focus-visible { outline: 2px solid var(--sage-deep); outline-offset: 3px; }
+.music-btn-icon { display: grid; place-items: center; width: 24px; height: 24px; position: relative; }
+.music-btn svg { width: 24px; height: 24px; display: block; }
+.music-btn .ic-off { display: none; }
+.music-btn:not(.is-on) .ic-off { display: block; }
+.music-btn.is-on {
+  background: var(--sage-deep);
+  border-color: var(--sage-deep);
+  color: #f7f2e7;
+}
+.music-btn.is-on::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(77, 95, 67, 0.4);
+  animation: music-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes music-pulse {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  70% { transform: scale(1.25); opacity: 0; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@media (max-width: 520px) {
+  .music-btn { right: 14px; width: 44px; height: 44px; }
+  .music-btn svg { width: 22px; height: 22px; }
+}

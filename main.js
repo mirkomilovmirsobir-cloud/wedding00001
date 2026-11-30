@@ -13,6 +13,7 @@
     if (!opener || opener.classList.contains("open")) return;
     opener.classList.add("open");
     body.classList.remove("locked");
+    startMusic();
     window.setTimeout(function () {
       if (opener && opener.parentNode) opener.parentNode.removeChild(opener);
     }, 1800);
@@ -27,6 +28,60 @@
       }
     });
   }
+
+  /* ---------- musiqa ---------- */
+  var music = document.getElementById("weddingMusic");
+  var musicBtn = document.getElementById("musicBtn");
+
+  function syncMusicButton() {
+    if (!music || !musicBtn) return;
+    var on = !music.muted && !music.paused;
+    musicBtn.classList.toggle("is-on", on);
+    musicBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    musicBtn.setAttribute(
+      "aria-label",
+      on ? "Musiqa ovozini o\u2018chirish" : "Musiqa ovozini yoqish"
+    );
+  }
+
+  function startMusic() {
+    if (!music) return;
+    music.muted = false;
+    var playing = music.play();
+    if (playing && typeof playing.catch === "function") {
+      playing.catch(function () {
+        music.muted = true;
+        syncMusicButton();
+      });
+    }
+    syncMusicButton();
+  }
+
+  if (music) {
+    // Brauzerlar ovozsiz avtomatik ijroga ruxsat beradi: musiqa jimgina tayyor turadi.
+    music.muted = true;
+    var auto = music.play();
+    if (auto && typeof auto.catch === "function") auto.catch(function () {});
+    music.addEventListener("play", syncMusicButton);
+    music.addEventListener("pause", syncMusicButton);
+    music.addEventListener("volumechange", syncMusicButton);
+  }
+
+  if (musicBtn) {
+    musicBtn.addEventListener("click", function () {
+      if (!music) return;
+      if (music.paused) {
+        music.muted = false;
+        var p = music.play();
+        if (p && typeof p.catch === "function") p.catch(function () {});
+      } else {
+        music.muted = !music.muted;
+      }
+      syncMusicButton();
+    });
+  }
+
+  syncMusicButton();
 
   /* ---------- sanoq ---------- */
   var target = new Date("2026-12-12T18:00:00+05:00").getTime();
