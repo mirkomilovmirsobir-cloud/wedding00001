@@ -32,37 +32,65 @@
   /* ---------- musiqa ---------- */
   var music = document.getElementById("weddingMusic");
   var musicBtn = document.getElementById("musicBtn");
+  var musicWanted = false;   // taklifnoma ochilgandan keyin musiqa yangrashi kerak
+  var musicByGuest = false;  // mehmon o'zi o'chirib qo'ygan
 
   function syncMusicButton() {
     if (!music || !musicBtn) return;
     var on = !music.muted && !music.paused;
     musicBtn.classList.toggle("is-on", on);
+    musicBtn.classList.toggle("is-call", musicWanted && !musicByGuest && !on);
     musicBtn.setAttribute("aria-pressed", on ? "true" : "false");
     musicBtn.setAttribute(
       "aria-label",
-      on ? "Musiqa ovozini o\u2018chirish" : "Musiqa ovozini yoqish"
+      on ? "Musiqa ovozini o\\u2018chirish" : "Musiqa ovozini yoqish"
     );
   }
 
-  function startMusic() {
-    if (!music) return;
+  // Telefonlar va ilova ichidagi brauzerlar ovozni faqat teginishdan keyin qo'yadi,
+  // shuning uchun har bir urinishni qayta-qayta tekshiramiz.
+  function playMusic() {
+    if (!music || musicByGuest) return;
+    if (!music.muted && !music.paused) return;
+
     music.muted = false;
-    var playing = music.play();
-    if (playing && typeof playing.catch === "function") {
-      playing.catch(function () {
-        music.muted = true;
+    if (music.readyState === 0) {
+      try { music.load(); } catch (err) {}
+    }
+
+    var attempt;
+    try {
+      attempt = music.play();
+    } catch (err) {
+      syncMusicButton();
+      return;
+    }
+
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(function () {
+        syncMusicButton();
+      }, function () {
+        // Brauzer hali ruxsat bermadi: tugma "bos" holatida qoladi va keyingi teginishda yana urinamiz.
         syncMusicButton();
       });
     }
     syncMusicButton();
   }
 
+  function startMusic() {
+    musicWanted = true;
+    musicByGuest = false;
+    playMusic();
+  }
+
   if (music) {
-    // Brauzerlar ovozsiz avtomatik ijroga ruxsat beradi: musiqa jimgina tayyor turadi.
+    // Jimgina avtomatik ijro: ba'zi brauzerlar faqat shunga ruxsat beradi.
     music.muted = true;
     var auto = music.play();
     if (auto && typeof auto.catch === "function") auto.catch(function () {});
+
     music.addEventListener("play", syncMusicButton);
+    music.addEventListener("playing", syncMusicButton);
     music.addEventListener("pause", syncMusicButton);
     music.addEventListener("volumechange", syncMusicButton);
   }
@@ -70,16 +98,28 @@
   if (musicBtn) {
     musicBtn.addEventListener("click", function () {
       if (!music) return;
-      if (music.paused) {
-        music.muted = false;
-        var p = music.play();
-        if (p && typeof p.catch === "function") p.catch(function () {});
+      if (!music.paused && !music.muted) {
+        musicByGuest = true;
+        music.muted = true;
       } else {
-        music.muted = !music.muted;
+        musicByGuest = false;
+        musicWanted = true;
+        playMusic();
       }
       syncMusicButton();
     });
   }
+
+  // Taklifnoma ochilgach, ekranga har qanday teginish musiqani ishga tushirishga urinadi.
+  function nudgeMusic() {
+    if (musicWanted && !musicByGuest) playMusic();
+  }
+  document.addEventListener("pointerdown", nudgeMusic, { passive: true });
+  document.addEventListener("touchstart", nudgeMusic, { passive: true });
+  document.addEventListener("keydown", nudgeMusic);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) nudgeMusic();
+  });
 
   syncMusicButton();
 

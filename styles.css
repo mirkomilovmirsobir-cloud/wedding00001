@@ -1112,3 +1112,13 @@ p { margin: 0; }
   .music-btn { right: 14px; width: 44px; height: 44px; }
   .music-btn svg { width: 22px; height: 22px; }
 }
+
+/* musiqa hali yangramagani uchun "bosing" ishorasi */
+.music-btn.is-call { animation: music-call 2.2s ease-in-out infinite; }
+@keyframes music-call {
+  0%, 100% { box-shadow: 0 6px 20px rgba(65, 79, 57, 0.16); }
+  50% { box-shadow: 0 0 0 7px rgba(143, 161, 124, 0.26), 0 6px 20px rgba(65, 79, 57, 0.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-btn.is-call { animation: none; }
+}
